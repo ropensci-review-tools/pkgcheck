@@ -1,5 +1,9 @@
 # pkgcheck News
 
+## 0.3.4.006
+
+- No longer ignore too many files (#462)
+
 ## 0.3.4.001
 
 ### Minor changes

@@ -49,10 +49,6 @@ fmt_pkgstats_info <- function (s) {
     attr (s_summ, "path") <- s$path
     stat_chks <- stats_checks (s_summ)
     languages <- attr (stat_chks, "language")
-    # ignore large numbers of files:
-    stat_chks$noteworthy [grepl ("^files\\_", stat_chks$measure) &
-        stat_chks$percentile > 0.5] <- FALSE
-    # is_noteworthy <- any (stat_chks$noteworthy)
     stat_chks$percentile <- 100 * stat_chks$percentile
     stat_chks$noteworthy [which (!stat_chks$noteworthy)] <- ""
 
