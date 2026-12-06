@@ -1,0 +1,81 @@
+# Development image for running pkgcheck's own tests on Linux.
+#
+# This is deliberately smaller than Dockerfile, which builds the production
+# image used by pkgcheck-action to check arbitrary packages.
+#
+# Build:
+#   docker build -f Dockerfile-dev -t pkgcheck-dev .
+#
+# Run from the repository root:
+#   docker run --rm -it \
+#     -v "$PWD":/pkgcheck \
+#     -e GITHUB_PAT \
+#     --name pkgcheck-dev \
+#     pkgcheck-dev bash
+#
+# Inside the container:
+#   Rscript -e 'testthat::test_local()'                  # ordinary tests
+#   RRT_TEST_ALL=true Rscript -e 'testthat::test_local()' # full snapshot suite
+#   Rscript -e 'rcmdcheck::rcmdcheck()'                   # R CMD check
+#
+# GITHUB_PAT is passed at runtime, never baked into the image. Golden snapshots
+# are therefore generated on Linux, matching GitHub Actions.
+
+ARG R_VERSION=4.6.2
+FROM r-base:${R_VERSION}
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    NOT_CRAN=true \
+    TZ=UTC \
+    _R_CHECK_SYSTEM_CLOCK_=FALSE \
+    R_KEEP_PKG_SOURCE=yes
+
+# System requirements used by CI: pandoc, ctags, global, git, libgit2, and TeX Live.
+# The remaining libraries let R compile the dependency tree from DESCRIPTION.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        autoconf \
+        automake \
+        build-essential \
+        ca-certificates \
+        curl \
+        g++ \
+        gcc \
+        git \
+        global \
+        libcurl4-openssl-dev \
+        libfontconfig1-dev \
+        libfribidi-dev \
+        libgit2-dev \
+        libglpk-dev \
+        libgmp-dev \
+        libharfbuzz-dev \
+        libjpeg-dev \
+        libpng-dev \
+        libssl-dev \
+        libtiff-dev \
+        libxml2-dev \
+        make \
+        pandoc \
+        texlive-fonts-extra \
+        texlive-fonts-recommended \
+        texlive-latex-base \
+        texlive-latex-recommended \
+        universal-ctags \
+    && (command -v ctags || ln -s /usr/bin/ctags-universal /usr/local/bin/ctags) \
+    && rm -rf /var/lib/apt/lists/*
+
+# pak installs the exact dependency tree declared in DESCRIPTION, including
+# the GitHub Remotes entry for srr, plus the extras used by the CI workflows.
+RUN Rscript -e 'install.packages("pak", repos = "https://cloud.r-project.org")'
+RUN Rscript -e "pak::pkg_install(c('cli', 'covr', 'curl', 'fs', 'gert', 'gh', 'goodpractice', 'httr2', 'httptest2', 'jsonlite', 'knitr', 'memoise', 'methods', 'pkgbuild', 'pkgstats', 'praise', 'rappdirs', 'rcmdcheck', 'rmarkdown', 'roxygen2', 'rprojroot', 'rvest', 'testthat', 'withr', 'xfun', 'xml2', 'ropensci-review-tools/srr'))"
+
+WORKDIR /pkgcheck
+COPY . /pkgcheck
+
+# testthat::test_local() loads the source package, but subprocess-based tests
+# such as test-pkgcheck_bg.R need an installed copy as well.
+RUN R CMD INSTALL .
+
+CMD ["bash"]
+

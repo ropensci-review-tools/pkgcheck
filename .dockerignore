@@ -1,0 +1,7 @@
+.git
+.Rproj.user
+.Renviron
+.Rhistory
+.RData
+*.tar.gz
+*.html
