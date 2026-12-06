@@ -16,6 +16,11 @@ there's a nice [overview of git](https://r-pkgs.org/git.html), as well
 as [best practices for submitting pull requests](http://r-pkgs.org/git.html#pr-make)
 in the R packages book by Hadley Wickham and Jenny Bryan.
 
+To run all test set `RRT_TEST_ALL=true`.
+
+To update snapshots you may need to use Linux (e.g. with Docker) to ensure your
+local snapshots match those on CI.
+
 The `pkgcheck` coding style diverges somewhat from [the commonly used tidyverse style
 guide](https://style.tidyverse.org/syntax.html#spacing), primarily through judicious use of
 whitespace, which aims to improve code readability. Code references in

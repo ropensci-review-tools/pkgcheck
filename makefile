@@ -37,8 +37,8 @@ check: ## Run `rcmdcheck`
 checkcran: ## Run `rcmdcheck with '--as-cran'`
 	Rscript -e 'rcmdcheck::rcmdcheck(args = list("--as-cran", "--run-donttest"))'
 
-test: ## Run test suite
-	Rscript -e 'testthat::test_local()'
+test: ## Run all tests
+	RRT_TEST_ALL=true Rscript -e 'testthat::test_local()'
 
 pkgcheck: ## Run `pkgcheck` and print results to screen.
 	Rscript -e 'library(pkgcheck); checks <- pkgcheck(); print(checks); summary (checks)'
