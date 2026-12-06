@@ -8,44 +8,44 @@
 #' \pkg{goodpractice} results.
 #' @return Logical flag
 #' @noRd
-pkgchk_has_contrib_md <- function (checks) {
+pkgchk_has_contrib_md <- function(checks) {
+  flist <- list.files(
+    checks$pkg$path,
+    all.files = TRUE,
+    recursive = TRUE,
+    full.names = FALSE
+  )
 
-    flist <- list.files (
-        checks$pkg$path,
-        all.files = TRUE,
-        recursive = TRUE,
-        full.names = FALSE
-    )
+  # remove any renv files (#141). The 'pattern' param of
+  # flist only works as positive filter.
+  ptn <- "(^|\\/)renv\\/"
+  flist <- flist[which(!grepl(ptn, flist))]
 
-    # remove any renv files (#141). The 'pattern' param of
-    # flist only works as positive filter.
-    ptn <- "(^|\\/)renv\\/"
-    flist <- flist [which (!grepl (ptn, flist))]
-
-    flist <- vapply (flist, function (i) {
-        utils::tail (fs::path_split (i) [[1]], 1L)
+  flist <- vapply(
+    flist,
+    function(i) {
+      utils::tail(fs::path_split(i)[[1]], 1L)
     },
-    character (1),
+    character(1),
     USE.NAMES = FALSE
-    )
+  )
 
-    chk <- any (grepl ("^contributing(\\.|$)", flist, ignore.case = TRUE))
+  chk <- any(grepl("^contributing(\\.|$)", flist, ignore.case = TRUE))
 
-    return (chk)
+  return(chk)
 }
 
-output_pkgchk_has_contrib <- function (checks) {
+output_pkgchk_has_contrib <- function(checks) {
+  out <- list(
+    check_pass = checks$checks$has_contrib,
+    summary = "",
+    print = ""
+  ) # no print method
 
-    out <- list (
-        check_pass = checks$checks$has_contrib,
-        summary = "",
-        print = ""
-    ) # no print method
+  out$summary <- paste0(
+    ifelse(out$check_pass, "has", "does not have"),
+    " a 'contributing' file."
+  )
 
-    out$summary <- paste0 (
-        ifelse (out$check_pass, "has", "does not have"),
-        " a 'contributing' file."
-    )
-
-    return (out)
+  return(out)
 }

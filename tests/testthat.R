@@ -1,9 +1,11 @@
-library (testthat)
-library (pkgcheck)
+library(testthat)
+library(pkgcheck)
 
-options (repos = c (
+options(
+  repos = c(
     ropenscireviewtools = "https://ropensci-review-tools.r-universe.dev",
     CRAN = "https://cloud.r-project.org"
-))
+  )
+)
 
-test_check ("pkgcheck")
+test_check("pkgcheck")

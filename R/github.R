@@ -1,19 +1,30 @@
-default_branch_qry <- function (org, repo) {
-
-    paste0 ("{
-        repository(owner:\"", org, "\", name:\"", repo, "\") {
+default_branch_qry <- function(org, repo) {
+  paste0(
+    "{
+        repository(owner:\"",
+    org,
+    "\", name:\"",
+    repo,
+    "\") {
             defaultBranchRef {
                 name
             }
         }
-    }")
+    }"
+  )
 }
 
-commits_qry <- function (org, repo, branch = "main") {
-
-    paste0 ("{
-        repository(owner:\"", org, "\", name:\"", repo, "\") {
-            branch0: ref(qualifiedName: \"", branch, "\") {
+commits_qry <- function(org, repo, branch = "main") {
+  paste0(
+    "{
+        repository(owner:\"",
+    org,
+    "\", name:\"",
+    repo,
+    "\") {
+            branch0: ref(qualifiedName: \"",
+    branch,
+    "\") {
                 target {
                     ... on Commit {
                         id
@@ -31,17 +42,23 @@ commits_qry <- function (org, repo, branch = "main") {
                 }
             }
         }
-    }")
+    }"
+  )
 }
 
-repo_info_qry <- function (org, repo) {
-
-    paste0 ("{
-        repository(owner:\"", org, "\", name:\"", repo, "\") {
+repo_info_qry <- function(org, repo) {
+  paste0(
+    "{
+        repository(owner:\"",
+    org,
+    "\", name:\"",
+    repo,
+    "\") {
             isFork
             homepageUrl
         }
-    }")
+    }"
+  )
 }
 
 #' get_default_github_branch
@@ -60,15 +77,14 @@ repo_info_qry <- function (org, repo) {
 #' \donttest{
 #' branch <- get_default_github_branch (org, repo)
 #' }
-get_default_github_branch <- function (org, repo) {
+get_default_github_branch <- function(org, repo) {
+  qry <- default_branch_qry(org = org, repo = repo)
+  x <- gh::gh_gql(qry)
+  branch <- x$data$repository$defaultBranchRef$name
 
-    qry <- default_branch_qry (org = org, repo = repo)
-    x <- gh::gh_gql (qry)
-    branch <- x$data$repository$defaultBranchRef$name
+  # Then also check if repo has pkgcheck action yaml file:
 
-    # Then also check if repo has pkgcheck action yaml file:
-
-    return (branch)
+  return(branch)
 }
 
 #' get_latest_commit
@@ -90,14 +106,13 @@ get_default_github_branch <- function (org, repo) {
 #' \donttest{
 #' commit <- get_latest_commit (org, repo)
 #' }
-get_latest_commit <- function (org, repo, branch = NULL) {
+get_latest_commit <- function(org, repo, branch = NULL) {
+  if (is.null(branch)) {
+    branch <- get_default_github_branch(org, repo)
+  }
 
-    if (is.null (branch)) {
-        branch <- get_default_github_branch (org, repo)
-    }
+  qry <- commits_qry(org = org, repo = repo, branch = branch)
+  x <- gh::gh_gql(qry)
 
-    qry <- commits_qry (org = org, repo = repo, branch = branch)
-    x <- gh::gh_gql (qry)
-
-    return (x$data$repository$branch0$target$history$nodes)
+  return(x$data$repository$branch0$target$history$nodes)
 }

@@ -12,72 +12,80 @@
 #' @return Character vector of any obsolete dependencies; otherwise
 #' a character(0) if license(s) is/are acceptable.
 #' @noRd
-pkgchk_obsolete_pkg_deps <- function (checks) {
+pkgchk_obsolete_pkg_deps <- function(checks) {
+  obs_pkgs <- c(
+    "RCurl",
+    "rjson",
+    "RJSONIO",
+    "XML", # truly obselete
+    "sp",
+    "rgdal",
+    "maptools",
+    "rgeos" # potentially obsolete
+  )
 
-    obs_pkgs <- c (
-        "RCurl", "rjson", "RJSONIO", "XML", # truly obselete
-        "sp", "rgdal", "maptools", "rgeos" # potentially obsolete
-    )
+  deps <- checks$pkg$dependencies$package
+  deps <- deps[which(!deps == "NA")]
 
-    deps <- checks$pkg$dependencies$package
-    deps <- deps [which (!deps == "NA")]
-
-    deps [which (deps %in% obs_pkgs)]
+  deps[which(deps %in% obs_pkgs)]
 }
 
-output_pkgchk_obsolete_pkg_deps <- function (checks) { # nolint
+output_pkgchk_obsolete_pkg_deps <- function(checks) {
+  # nolint
 
-    # https://github.com/ropensci/software-review-meta/issues/47
-    # potential <- paste0 (c ("sp", "rgdal", "maptools", "rgeos"), collapse = "|")
-    # Elevate "sp" to "truly obsolete"
-    potential <- paste0 (c ("rgdal", "maptools", "rgeos"), collapse = "|")
-    potential <- grep (potential, checks$checks$obsolete_pkg_deps, value = TRUE)
+  # https://github.com/ropensci/software-review-meta/issues/47
+  # potential <- paste0 (c ("sp", "rgdal", "maptools", "rgeos"), collapse = "|")
+  # Elevate "sp" to "truly obsolete"
+  potential <- paste0(c("rgdal", "maptools", "rgeos"), collapse = "|")
+  potential <- grep(potential, checks$checks$obsolete_pkg_deps, value = TRUE)
 
-    if (length (potential) == 0) {
-        index <- seq_along (checks$checks$obsolete_pkg_deps)
-    } else {
-        index <- which (!grepl (
-            paste0 (potential, collapse = "|"),
-            checks$checks$obsolete_pkg_deps
-        ))
-    }
-    obs_pkg_deps <- checks$checks$obsolete_pkg_deps [index]
-
-    out <- list (
-        check_pass = length (obs_pkg_deps) == 0L,
-        summary = "",
-        print = ""
+  if (length(potential) == 0) {
+    index <- seq_along(checks$checks$obsolete_pkg_deps)
+  } else {
+    index <- which(
+      !grepl(
+        paste0(potential, collapse = "|"),
+        checks$checks$obsolete_pkg_deps
+      )
     )
+  }
+  obs_pkg_deps <- checks$checks$obsolete_pkg_deps[index]
 
-    if (!out$check_pass) {
-        out$summary <- paste0 (
-            "Package depends on the following obsolete packages: [",
-            paste0 (obs_pkg_deps, collapse = ","), "]"
-        )
-    }
+  out <- list(
+    check_pass = length(obs_pkg_deps) == 0L,
+    summary = "",
+    print = ""
+  )
 
-    if (length (potential) > 0L || !out$check_pass) {
+  if (!out$check_pass) {
+    out$summary <- paste0(
+      "Package depends on the following obsolete packages: [",
+      paste0(obs_pkg_deps, collapse = ","),
+      "]"
+    )
+  }
 
-        ptl <- ifelse (length (potential) > 0L, "(potentially) ", "")
-        obs_pkgs <- unique (c (obs_pkg_deps, potential))
+  if (length(potential) > 0L || !out$check_pass) {
+    ptl <- ifelse(length(potential) > 0L, "(potentially) ", "")
+    obs_pkgs <- unique(c(obs_pkg_deps, potential))
 
-        out$print <- list (
-            msg_pre = paste0 (
-                "Package contains the following ",
-                ptl,
-                "obsolete packages:"
-            ),
-            obj = obs_pkgs,
-            msg_post = paste0 (
-                "See our ",
-                "[Recommended Scaffolding](https://devguide.ropensci.org/",
-                "building.html?q=scaffol#recommended-scaffolding)",
-                " for alternatives."
-            )
-        )
-    }
+    out$print <- list(
+      msg_pre = paste0(
+        "Package contains the following ",
+        ptl,
+        "obsolete packages:"
+      ),
+      obj = obs_pkgs,
+      msg_post = paste0(
+        "See our ",
+        "[Recommended Scaffolding](https://devguide.ropensci.org/",
+        "building.html?q=scaffol#recommended-scaffolding)",
+        " for alternatives."
+      )
+    )
+  }
 
-    out$check_type <- "none_watch" # (pass_fail)
+  out$check_type <- "none_watch" # (pass_fail)
 
-    return (out)
+  return(out)
 }

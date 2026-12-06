@@ -32,33 +32,34 @@
 #' checks <- ps$get_result ()
 #' }
 #' fs::dir_delete (path)
-pkgcheck_bg <- function (path) {
+pkgcheck_bg <- function(path) {
+  requireNamespace("callr", quietly = TRUE)
 
-    requireNamespace ("callr", quietly = TRUE)
+  logfiles <- logfile_names(path)
+  stopfile <- gsub(
+    "\\_stdout$",
+    "_stop",
+    logfiles$stdout
+  )
+  if (file.exists(stopfile)) {
+    file.remove(stopfile)
+  }
 
-    logfiles <- logfile_names (path)
-    stopfile <- gsub (
-        "\\_stdout$", "_stop",
-        logfiles$stdout
-    )
-    if (file.exists (stopfile)) {
-        file.remove (stopfile)
-    }
+  e <- c(
+    callr::rcmd_safe_env(),
+    "PKGCHECK_PXBG_STOP" = stopfile,
+    "PKGCHECK_BG" = TRUE,
+    "PKGCHECK_CACHE_DIR" = Sys.getenv("PKGCHECK_CACHE_DIR")
+  )
 
-    e <- c (callr::rcmd_safe_env (),
-        "PKGCHECK_PXBG_STOP" = stopfile,
-        "PKGCHECK_BG" = TRUE,
-        "PKGCHECK_CACHE_DIR" = Sys.getenv ("PKGCHECK_CACHE_DIR")
-    )
+  Sys.setenv("PKGCHECK_PXBG_STOP" = stopfile)
 
-    Sys.setenv ("PKGCHECK_PXBG_STOP" = stopfile)
-
-    callr::r_bg (
-        func = pkgcheck::pkgcheck,
-        args = list (path = path),
-        stdout = logfiles$stdout,
-        stderr = logfiles$stderr,
-        env = e,
-        package = TRUE
-    )
+  callr::r_bg(
+    func = pkgcheck::pkgcheck,
+    args = list(path = path),
+    stdout = logfiles$stdout,
+    stderr = logfiles$stderr,
+    env = e,
+    package = TRUE
+  )
 }

@@ -11,36 +11,38 @@
 #' component.
 #'
 #' @noRd
-pkgcheck_fill_info <- function (checks, path, stats) {
+pkgcheck_fill_info <- function(checks, path, stats) {
+  info_items <- c("fn_names", "git", "pkgstats")
+  if ("srr" %in% names(stats$out)) {
+    info_items <- c(info_items, "srr")
+  }
+  checks$info <- stats$out[info_items]
 
-    info_items <- c ("fn_names", "git", "pkgstats")
-    if ("srr" %in% names (stats$out)) {
-        info_items <- c (info_items, "srr")
+  checks$info$pkgdown <- pkginfo_pkgdown(path)
+  checks$info$network_file <- fn_call_network(stats)
+  checks$info$renv_activated <- pkginfo_renv_activated(path)
+
+  u <- pkginfo_url_from_desc(path, type = "URL")
+  # hard-code to extract github URLs only:
+  if (
+    !grepl("github", u, ignore.case = TRUE) |
+      grepl("github\\.io", u, ignore.case = TRUE)
+  ) {
+    u <- rm_issues_from_url(pkginfo_url_from_desc(path, type = "BugReports"))
+  }
+
+  checks$info$badges <- list()
+  if (nzchar(u) && has_gh_access(check_internet = FALSE)) {
+    checks$info$badges <- pkgchk_ci_badges(u)
+    if (grepl("github", u)) {
+      # now redundant - remove!
+      checks$info$github$workflows <- suppressWarnings(
+        tryCatch(ci_results_gh(path), error = function(e) NULL)
+      )
     }
-    checks$info <- stats$out [info_items]
+  }
 
-    checks$info$pkgdown <- pkginfo_pkgdown (path)
-    checks$info$network_file <- fn_call_network (stats)
-    checks$info$renv_activated <- pkginfo_renv_activated (path)
+  checks <- pkginfo_github(checks)
 
-    u <- pkginfo_url_from_desc (path, type = "URL")
-    # hard-code to extract github URLs only:
-    if (!grepl ("github", u, ignore.case = TRUE) |
-        grepl ("github\\.io", u, ignore.case = TRUE)) {
-        u <- rm_issues_from_url (pkginfo_url_from_desc (path, type = "BugReports"))
-    }
-
-    checks$info$badges <- list ()
-    if (nzchar (u) && has_gh_access (check_internet = FALSE)) {
-        checks$info$badges <- pkgchk_ci_badges (u)
-        if (grepl ("github", u)) { # now redundant - remove!
-            checks$info$github$workflows <- suppressWarnings (
-                tryCatch (ci_results_gh (path), error = function (e) NULL)
-            )
-        }
-    }
-
-    checks <- pkginfo_github (checks)
-
-    return (checks)
+  return(checks)
 }
