@@ -1,4 +1,6 @@
-# pkgcheck News
+# pkgcheck (development version)
+
+- The heading 'GitHub Workflow Results' is no longer duplicated (#464).
 
 ## 0.3.4.006
 
