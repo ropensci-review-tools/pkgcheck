@@ -30,7 +30,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     _R_CHECK_SYSTEM_CLOCK_=FALSE \
     R_KEEP_PKG_SOURCE=yes
 
-# System requirements used by CI: pandoc, ctags, global, git, libgit2, and TeX Live.
+# System requirements used by CI: pandoc, ctags, global, tidy, git, libgit2, and TeX Live.
 # The remaining libraries let R compile the dependency tree from DESCRIPTION.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -61,6 +61,7 @@ RUN apt-get update \
         texlive-fonts-recommended \
         texlive-latex-base \
         texlive-latex-recommended \
+        tidy \
         universal-ctags \
     && (command -v ctags || ln -s /usr/bin/ctags-universal /usr/local/bin/ctags) \
     && rm -rf /var/lib/apt/lists/*
