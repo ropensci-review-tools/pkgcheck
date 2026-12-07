@@ -67,6 +67,30 @@ test_that("CI check needs CI workflows", {
   expect_equal(out$summary, " Package has no continuous integration checks.")
 })
 
+test_that("get_gp_text() when CI passes returns a character vector (#465)", {
+  # Test environments bypass the goodpractice/CI branch containing the bug.
+  # Force the non-test branch to exercise it.
+  local_mocked_bindings(is_test_env = function() FALSE)
+
+  checks <- list(
+    goodpractice = list(lintr = list(), checks = list()),
+    checks = list(has_url = TRUE),
+    info = list(
+      badges = "badge",
+      github = list(
+        workflows = data.frame(
+          name = "R-CMD-check",
+          conclusion = "success"
+        )
+      )
+    )
+  )
+
+  # The public checks_to_markdown() needs a complete pkgcheck result.
+  # Testing get_gp_text() directly for minimal setup.
+  expect_type(get_gp_text(checks), "character")
+})
+
 test_that("network description on GitHub actions", {
   withr::local_envvar(list(
     GITHUB_ACTIONS = "true",
