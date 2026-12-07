@@ -67,7 +67,7 @@ test_that("CI check needs CI workflows", {
   expect_equal(out$summary, " Package has no continuous integration checks.")
 })
 
-test_that("get_gp_text() when CI passes returns a character vector (#465)", {
+test_that("when github workflows conclude in 'success', CI checks can now again be passed to writeLines() without error (#465)", {
   # Force a non-test environment to enter the part of the code that calls
   # `print_check()`, which exposes the bug.
   # https://github.com/ropensci-review-tools/pkgcheck/blob/e2e476a67e42125368a0b30439bb3d1726c00381/R/format-checks.R#L159

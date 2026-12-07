@@ -1,4 +1,4 @@
-# get_gp_text() when CI passes returns a character vector (#465)
+# when github workflows conclude in 'success', CI checks can now again be passed to writeLines() without error (#465)
 
     Code
       writeLines(get_gp_text(checks))
