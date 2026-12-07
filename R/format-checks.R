@@ -185,6 +185,11 @@ get_gp_text <- function(checks) {
   return(out)
 }
 
+# Ensure CI checks are always a character vector
+#
+# `print_check()` is type unstable. It returns:
+# - a list when `checks$info$github$workflows$conclusion is "success"
+# - a character (the string "") otherwise
 sanitize_ci <- function(ci) {
   out <- ci
 

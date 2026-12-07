@@ -68,8 +68,9 @@ test_that("CI check needs CI workflows", {
 })
 
 test_that("get_gp_text() when CI passes returns a character vector (#465)", {
-  # Test environments bypass the goodpractice/CI branch containing the bug.
-  # Force the non-test branch to exercise it.
+  # Force a non-test environment to enter the part of the code that calls
+  # `print_check()`, which exposes the bug.
+  # https://github.com/ropensci-review-tools/pkgcheck/blob/e2e476a67e42125368a0b30439bb3d1726c00381/R/format-checks.R#L159
   local_mocked_bindings(is_test_env = function() FALSE)
 
   checks <- list(
