@@ -40,6 +40,9 @@ checkcran: ## Run `rcmdcheck with '--as-cran'`
 test: ## Run all tests
 	RRT_TEST_ALL=true Rscript -e 'testthat::test_local()'
 
+testfile: ## Run all tests in a test file
+	RRRT_TEST_ALL=true Rscript -e 'testthat::test_local(filter = commandArgs(trailingOnly = TRUE)[1])' "$1"
+
 pkgcheck: ## Run `pkgcheck` and print results to screen.
 	Rscript -e 'library(pkgcheck); checks <- pkgcheck(); print(checks); summary (checks)'
 
