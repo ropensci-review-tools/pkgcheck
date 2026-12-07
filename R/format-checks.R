@@ -169,7 +169,7 @@ get_gp_text <- function(checks) {
       ),
       "<p>",
       "",
-      print_check(checks, "ci"),
+      sanitize_ci(print_check(checks, "ci")),
       "",
       "---",
       "",
@@ -183,6 +183,22 @@ get_gp_text <- function(checks) {
   }
 
   return(out)
+}
+
+sanitize_ci <- function(ci) {
+  out <- ci
+
+  if (is.list(out)) {
+    out <- c(
+      out$msg_pre,
+      "",
+      out$obj,
+      "",
+      out$msg_post
+    )
+  }
+
+  out
 }
 
 get_extra_checks_text <- function(checks, sec_num) {
