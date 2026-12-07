@@ -88,7 +88,7 @@ test_that("get_gp_text() when CI passes returns a character vector (#465)", {
 
   # The public checks_to_markdown() needs a complete pkgcheck result.
   # Testing get_gp_text() directly for minimal setup.
-  expect_type(get_gp_text(checks), "character")
+  expect_snapshot(writeLines(get_gp_text(checks)))
 })
 
 test_that("network description on GitHub actions", {
