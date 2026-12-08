@@ -15,59 +15,58 @@
 #' @return Names of any items which should not be present; otherwise an empty
 #' character.
 #' @noRd
-pkgchk_has_scrap <- function (checks) {
+pkgchk_has_scrap <- function(checks) {
+  # Have to tryCatch because gert errors anywhere other than a git repo. This
+  # means scrap can only be detected in git repos.
+  contents <- tryCatch(
+    gert::git_ls(repo = checks$pkg$path)$path,
+    error = function(e) NULL
+  )
 
-    # Have to tryCatch because gert errors anywhere other than a git repo. This
-    # means scrap can only be detected in git repos.
-    contents <- tryCatch (gert::git_ls (repo = checks$pkg$path)$path,
-        error = function (e) NULL
+  if (is.null(contents)) {
+    return(character(0))
+  } # not NULL!
+
+  contents_short <- vapply(
+    fs::path_split(contents),
+    function(i) utils::tail(i, 1L),
+    character(1)
+  )
+
+  scrap <- function() {
+    paste0(
+      c(
+        "^\\.DS_Store$",
+        "^Thumbs.db$",
+        "^\\.vscode$",
+        "\\.o$"
+      ),
+      collapse = "|"
     )
+  }
 
-    if (is.null (contents)) {
-        return (character (0))
-    } # not NULL!
-
-    contents_short <- vapply (
-        fs::path_split (contents),
-        function (i) utils::tail (i, 1L),
-        character (1)
-    )
-
-    scrap <- function () {
-        paste0 (
-            c (
-                "^\\.DS_Store$",
-                "^Thumbs.db$",
-                "^\\.vscode$",
-                "\\.o$"
-            ),
-            collapse = "|"
-        )
-    }
-
-    return (contents [grep (scrap (), contents_short)])
+  return(contents[grep(scrap(), contents_short)])
 }
 
 # ---- output-pkgchk-scrap ----
-output_pkgchk_has_scrap <- function (checks) {
+output_pkgchk_has_scrap <- function(checks) {
+  out <- list(
+    check_pass = length(checks$checks$has_scrap) == 0L,
+    summary = "",
+    print = ""
+  )
 
-    out <- list (
-        check_pass = length (checks$checks$has_scrap) == 0L,
-        summary = "",
-        print = ""
+  if (!out$check_pass) {
+    out$summary <- "Package contains unexpected files."
+    out$print <- list(
+      msg_pre = paste0(
+        "Package contains the ",
+        "following unexpected files:"
+      ),
+      obj = checks$checks$has_scrap,
+      msg_post = character(0)
     )
+  }
 
-    if (!out$check_pass) {
-        out$summary <- "Package contains unexpected files."
-        out$print <- list (
-            msg_pre = paste0 (
-                "Package contains the ",
-                "following unexpected files:"
-            ),
-            obj = checks$checks$has_scrap,
-            msg_post = character (0)
-        )
-    }
-
-    return (out)
+  return(out)
 }

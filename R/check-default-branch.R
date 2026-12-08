@@ -8,39 +8,36 @@
 #' \pkg{goodpractice} results.
 #' @return TRUE if default GitHub branch is "master"; otherwise FALSE
 #' @noRd
-pkgchk_branch_is_master <- function (checks) {
+pkgchk_branch_is_master <- function(checks) {
+  ret <- FALSE
+  if (length(checks$info$git) > 0L) {
+    ret <- identical(git_default_branch(checks$info$git), "master")
+  }
 
+  # Return true in test environments; see #215
+  ret <- ret || is_test_env() # In R/utils.R
 
-    ret <- FALSE
-    if (length (checks$info$git) > 0L) {
-        ret <- identical (git_default_branch (checks$info$git), "master")
-    }
-
-    # Return true in test environments; see #215
-    ret <- ret || is_test_env () # In R/utils.R
-
-    return (ret)
+  return(ret)
 }
 
-output_pkgchk_branch_is_master <- function (checks) {
+output_pkgchk_branch_is_master <- function(checks) {
+  out <- list(
+    check_pass = !checks$checks$branch_is_master,
+    summary = "",
+    print = ""
+  )
 
-    out <- list (
-        check_pass = !checks$checks$branch_is_master,
-        summary = "",
-        print = ""
-    )
+  if (!out$check_pass) {
+    out$summary <- "Default GitHub branch of 'master' is not acceptable."
+  }
 
-    if (!out$check_pass) {
-        out$summary <- "Default GitHub branch of 'master' is not acceptable."
-    }
-
-    return (out)
+  return(out)
 }
 
-git_default_branch <- function (git) {
-    b <- git$branch_default
-    if (length (b) != 1L || is.na (b) || !nzchar (b)) {
-        b <- git$branch
-    }
-    return (b)
+git_default_branch <- function(git) {
+  b <- git$branch_default
+  if (length(b) != 1L || is.na(b) || !nzchar(b)) {
+    b <- git$branch
+  }
+  return(b)
 }

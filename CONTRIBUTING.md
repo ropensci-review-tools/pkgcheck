@@ -21,36 +21,7 @@ To run all test set `RRT_TEST_ALL=true`.
 To update snapshots you may need to use Linux (e.g. with Docker) to ensure your
 local snapshots match those on CI.
 
-The `pkgcheck` coding style diverges somewhat from [the commonly used tidyverse style
-guide](https://style.tidyverse.org/syntax.html#spacing), primarily through judicious use of
-whitespace, which aims to improve code readability. Code references in
-`pkgcheck` are separated by whitespace, just like words of text. Just like it
-is easier to understand "these three words" than "thesethreewords", code is not
-formatted like this:
-
-``` r
-these <- three(words(x))
-```
-rather like this:
-
-``` r
-these <- three (words (x))
-```
-
-The position of brackets is then arbitrary, and we could also write
-
-``` r
-these <- three( words (x))
-```
-
-`pkgcheck` code opts for the former style, with the natural result that one
-ends up writing
-
-```r
-this <- function ()
-```
-
-with a space between `function` and `()`. That's it.
+To style code use [Air](https://posit-dev.github.io/air/).
 
 ## Adding new checks
 

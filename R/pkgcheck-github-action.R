@@ -56,81 +56,82 @@
 #'
 #' @family github
 #' @export
-use_github_action_pkgcheck <- function (dir = ".github/workflows",
-                                        overwrite = FALSE,
-                                        file_name = "pkgcheck.yaml",
-                                        branch = gert::git_branch (),
-                                        inputs = NULL) {
-
-    if (!is.character (file_name)) {
-        cli::cli_abort ("{.arg file_name} must be a character argument")
-    }
-    if (length (file_name) != 1L) {
-        cli::cli_abort ("{.arg file_name} must be a single value")
-    }
-    dir <- normalizePath (dir, mustWork = FALSE)
-    if (!dir.exists (dir)) {
-        dir.create (dir, recursive = TRUE)
-    }
-    path <- fs::path (dir, file_name)
-    if (file.exists (path) && !overwrite) {
-        cli::cli_abort (
-            c (
-                "The file {.file {path}} already exists!",
-                i = "Use {.arg overwrite = TRUE} to replace the existing file."
-            )
-        )
-    }
-
-    f <- system.file (
-        "pkgcheck.yaml",
-        package = "pkgcheck",
-        mustWork = TRUE
+use_github_action_pkgcheck <- function(
+  dir = ".github/workflows",
+  overwrite = FALSE,
+  file_name = "pkgcheck.yaml",
+  branch = gert::git_branch(),
+  inputs = NULL
+) {
+  if (!is.character(file_name)) {
+    cli::cli_abort("{.arg file_name} must be a character argument")
+  }
+  if (length(file_name) != 1L) {
+    cli::cli_abort("{.arg file_name} must be a single value")
+  }
+  dir <- normalizePath(dir, mustWork = FALSE)
+  if (!dir.exists(dir)) {
+    dir.create(dir, recursive = TRUE)
+  }
+  path <- fs::path(dir, file_name)
+  if (file.exists(path) && !overwrite) {
+    cli::cli_abort(
+      c(
+        "The file {.file {path}} already exists!",
+        i = "Use {.arg overwrite = TRUE} to replace the existing file."
+      )
     )
-    yaml <- readLines (f)
+  }
 
-    if (!is.null (inputs)) {
-        if (!is.list (inputs) || is.null (names (inputs))) {
-            cli::cli_abort ("{.arg inputs} must be a named list!")
-        }
+  f <- system.file(
+    "pkgcheck.yaml",
+    package = "pkgcheck",
+    mustWork = TRUE
+  )
+  yaml <- readLines(f)
 
-        valid_inputs <- c (
-            "ref",
-            "post-to-issue",
-            "issue-title",
-            "summary-only"
-        )
-        broken_inputs <- !(names (inputs) %in% valid_inputs)
-
-        if (any (broken_inputs)) {
-            cli::cli_abort (
-                c (
-                    paste0 (
-                        "The following {.arg inputs} are not valid: ",
-                        "{ names (inputs)[broken_inputs] }"
-                    ),
-                    i = "Please check {.code ?use_github_check} for valid inputs."
-                )
-            )
-        }
-
-        # YAML indentation uses space not tabs
-        with <- "        with:"
-        inputs <- paste0 ("          ", names (inputs), ": ", inputs)
-        inputs <- c (with, inputs)
+  if (!is.null(inputs)) {
+    if (!is.list(inputs) || is.null(names(inputs))) {
+      cli::cli_abort("{.arg inputs} must be a named list!")
     }
 
-    yaml <- add_branch_to_yaml (yaml, branch)
-
-    yaml <- c (yaml, inputs)
-
-    writeLines (yaml, path)
-
-    cli::cli_alert_success (
-        "File {.file {file_name}} succesfully writen to {.path {dir}}!"
+    valid_inputs <- c(
+      "ref",
+      "post-to-issue",
+      "issue-title",
+      "summary-only"
     )
+    broken_inputs <- !(names(inputs) %in% valid_inputs)
 
-    invisible (path)
+    if (any(broken_inputs)) {
+      cli::cli_abort(
+        c(
+          paste0(
+            "The following {.arg inputs} are not valid: ",
+            "{ names (inputs)[broken_inputs] }"
+          ),
+          i = "Please check {.code ?use_github_check} for valid inputs."
+        )
+      )
+    }
+
+    # YAML indentation uses space not tabs
+    with <- "        with:"
+    inputs <- paste0("          ", names(inputs), ": ", inputs)
+    inputs <- c(with, inputs)
+  }
+
+  yaml <- add_branch_to_yaml(yaml, branch)
+
+  yaml <- c(yaml, inputs)
+
+  writeLines(yaml, path)
+
+  cli::cli_alert_success(
+    "File {.file {file_name}} succesfully writen to {.path {dir}}!"
+  )
+
+  invisible(path)
 }
 
 #' Modify yaml action to specified branch.
@@ -140,82 +141,78 @@ use_github_action_pkgcheck <- function (dir = ".github/workflows",
 #' @inheritParams use_github_action_pkgcheck
 #' @return Same as input with branch (potentially) modified to current branch.
 #' @noRd
-add_branch_to_yaml <- function (yaml, branch = gert::git_branch ()) {
-
-    if (branch != "main") {
-
-        i <- grep ("^\\s+branches\\:$", yaml)
-        j <- grep ("^\\s+\\-\\s*\\w+$", yaml)
-        j <- j [which (j > i)]
-        j <- j [which (c (1L, diff (j)) == 1L)]
-        branches <- gsub ("^\\s+\\-\\s+", "", yaml [j])
-        if (!branch %in% branches) {
-            j <- max (j)
-            yaml <- c (
-                yaml [seq (j)],
-                paste0 (
-                    paste0 (rep (" ", 6), collapse = ""),
-                    "- ",
-                    branch
-                ),
-                yaml [(j + 1):length (yaml)]
-            )
-        }
+add_branch_to_yaml <- function(yaml, branch = gert::git_branch()) {
+  if (branch != "main") {
+    i <- grep("^\\s+branches\\:$", yaml)
+    j <- grep("^\\s+\\-\\s*\\w+$", yaml)
+    j <- j[which(j > i)]
+    j <- j[which(c(1L, diff(j)) == 1L)]
+    branches <- gsub("^\\s+\\-\\s+", "", yaml[j])
+    if (!branch %in% branches) {
+      j <- max(j)
+      yaml <- c(
+        yaml[seq(j)],
+        paste0(
+          paste0(rep(" ", 6), collapse = ""),
+          "- ",
+          branch
+        ),
+        yaml[(j + 1):length(yaml)]
+      )
     }
+  }
 
-    return (yaml)
+  return(yaml)
 }
 
 #' Get branch specified in pkgcheck GitHub workflow, if one exists.
 #'
 #' @noRd
-pkgcheck_workflow_branch <- function (org, repo) {
+pkgcheck_workflow_branch <- function(org, repo) {
+  default_branch <- get_default_github_branch(org, repo)
 
-    default_branch <- get_default_github_branch (org, repo)
+  branches <- ""
 
-    branches <- ""
+  u <- paste0(
+    "https://api.github.com/repos/",
+    org,
+    "/",
+    repo,
+    "/git/trees/",
+    default_branch,
+    "?recursive=1"
+  )
+  req <- httr2::request(u)
+  resp <- httr2::req_perform(req)
+  x <- httr2::resp_body_json(resp)
 
-    u <- paste0 (
-        "https://api.github.com/repos/",
-        org,
-        "/",
-        repo,
-        "/git/trees/",
-        default_branch,
-        "?recursive=1"
+  paths <- vapply(x$tree, function(i) i$path, character(1))
+  workflows <- grep("^\\.github\\/workflows", paths, value = TRUE)
+
+  if (any(grepl("pkgcheck", workflows))) {
+    this <- workflows[grep("pkgcheck", workflows)[1]]
+    u_wf <- paste0(
+      "https://raw.githubusercontent.com/",
+      org,
+      "/",
+      repo,
+      "/",
+      default_branch,
+      "/",
+      this
     )
-    req <- httr2::request (u)
-    resp <- httr2::req_perform (req)
-    x <- httr2::resp_body_json (resp)
+    f <- file.path(tempdir(), basename(this))
+    utils::download.file(u_wf, f, quiet = TRUE)
+    yaml <- readLines(f)
 
-    paths <- vapply (x$tree, function (i) i$path, character (1))
-    workflows <- grep ("^\\.github\\/workflows", paths, value = TRUE)
+    chk <- file.remove(f)
 
-    if (any (grepl ("pkgcheck", workflows))) {
+    i <- grep("^\\s+branches\\:$", yaml)
+    j <- grep("^\\s+\\-\\s*\\w+$", yaml)
+    j <- j[which(j > i)]
+    j <- j[which(c(1L, diff(j)) == 1L)]
+    branches <- gsub("^\\s+\\-\\s+", "", yaml[j])
+  }
 
-        this <- workflows [grep ("pkgcheck", workflows) [1]]
-        u_wf <- paste0 (
-            "https://raw.githubusercontent.com/",
-            org,
-            "/",
-            repo,
-            "/",
-            default_branch,
-            "/",
-            this
-        )
-        f <- file.path (tempdir (), basename (this))
-        utils::download.file (u_wf, f, quiet = TRUE)
-        yaml <- readLines (f)
-
-        chk <- file.remove (f)
-
-        i <- grep ("^\\s+branches\\:$", yaml)
-        j <- grep ("^\\s+\\-\\s*\\w+$", yaml)
-        j <- j [which (j > i)]
-        j <- j [which (c (1L, diff (j)) == 1L)]
-        branches <- gsub ("^\\s+\\-\\s+", "", yaml [j])
-    }
-
-    return (branches)
+  return(branches)
 }

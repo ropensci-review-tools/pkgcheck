@@ -6,39 +6,39 @@
 #' @param path Location of local repository
 #'
 #' @noRd
-pkginfo_renv_activated <- function (path) {
+pkginfo_renv_activated <- function(path) {
+  files <- list.files(
+    path,
+    pattern = "renv\\.lock$",
+    full.names = TRUE
+  )
 
-    files <- list.files (
-        path,
-        pattern = "renv\\.lock$",
-        full.names = TRUE
-    )
+  if (length(files) == 0L) {
+    return(FALSE)
+  }
 
-    if (length (files) == 0L) {
-        return (FALSE)
-    }
+  rprof <- list.files(
+    path,
+    all.files = TRUE,
+    pattern = "^\\.Rprofile$",
+    full.names = TRUE
+  )
+  if (length(rprof) == 0L) {
+    return(FALSE)
+  }
 
-    rprof <- list.files (
-        path,
-        all.files = TRUE,
-        pattern = "^\\.Rprofile$",
-        full.names = TRUE
-    )
-    if (length (rprof) == 0L) {
-        return (FALSE)
-    }
+  rprof <- readLines(rprof)
+  # from renv/R/infrastructure.R + json.R
+  renv_path <- encodeString("renv/activate.R", quote = "\"", justify = "none")
+  ptn <- sprintf("source(%s)", renv_path)
+  source_line <- grep(ptn, rprof, fixed = TRUE, value = TRUE)
 
-    rprof <- readLines (rprof)
-    # from renv/R/infrastructure.R + json.R
-    renv_path <- encodeString ("renv/activate.R", quote = "\"", justify = "none")
-    ptn <- sprintf ("source(%s)", renv_path)
-    source_line <- grep (ptn, rprof, fixed = TRUE, value = TRUE)
+  if (length(source_line) != 1L) {
+    # only ever 0 or 1
+    return(FALSE)
+  }
 
-    if (length (source_line) != 1L) { # only ever 0 or 1
-        return (FALSE)
-    }
-
-    return (!grepl ("^(\\s*?)#", source_line))
+  return(!grepl("^(\\s*?)#", source_line))
 }
 
 #' Internal implementation of `renv::deactivate()`
@@ -49,31 +49,30 @@ pkginfo_renv_activated <- function (path) {
 #' `renv_infrastructure_remove_rprofile()` in
 #' \url{https://github.com/rstudio/renv/blob/main/R/infrastructure.R}.
 #' @noRd
-renv_deactivate <- function (path) {
+renv_deactivate <- function(path) {
+  file <- list.files(
+    path,
+    all.files = TRUE,
+    pattern = "\\.Rprofile$",
+    full.names = TRUE
+  )
+  if (!file.exists(file)) {
+    return()
+  }
 
-    file <- list.files (
-        path,
-        all.files = TRUE,
-        pattern = "\\.Rprofile$",
-        full.names = TRUE
-    )
-    if (!file.exists (file)) {
-        return ()
-    }
+  contents <- readLines(file)
 
-    contents <- readLines (file)
+  # Note this is a simplified pattern, and not the original!
+  pattern <- sprintf("^\\s*\\Q%s\\E\\s*", "source(\"renv")
+  matches <- grepl(pattern, contents, perl = TRUE)
 
-    # Note this is a simplified pattern, and not the original!
-    pattern <- sprintf ("^\\s*\\Q%s\\E\\s*", "source(\"renv")
-    matches <- grepl (pattern, contents, perl = TRUE)
+  rest <- contents[!matches]
+  if (all(grepl("^\\s*$", rest))) {
+    return(unlink(file))
+  }
 
-    rest <- contents [!matches]
-    if (all (grepl ("^\\s*$", rest))) {
-        return (unlink (file))
-    }
+  replacement <- gsub("^(\\s*)", "\\1# ", contents[matches], perl = TRUE)
+  contents[matches] <- replacement
 
-    replacement <- gsub ("^(\\s*)", "\\1# ", contents [matches], perl = TRUE)
-    contents [matches] <- replacement
-
-    writeLines (contents, file)
+  writeLines(contents, file)
 }
