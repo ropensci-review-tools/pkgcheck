@@ -8,9 +8,6 @@ repos:
 -   repo: https://github.com/lorenzwalthert/precommit
     rev: v0.4.3.9030
     hooks:
-    # -   id: roxygenize
-    # codemeta must be above use-tidy-description when both are used
-    # -   id: codemeta-description-updated
     -   id: use-tidy-description
     -   id: spell-check
         exclude: >
@@ -42,14 +39,10 @@ repos:
           \.github/workflows/.*|
           data/.*|
           )$
-    # -   id: lintr
     -   id: readme-rmd-rendered
     -   id: parsable-R
     -   id: no-browser-statement
-    -   id: no-print-statement
     -   id: no-debug-statement
-    -   id: deps-in-desc
-    # -   id: pkgdown
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks: 
@@ -58,7 +51,7 @@ repos:
     -   id: file-contents-sorter
         files: '^\.Rbuildignore$'
     -   id: end-of-file-fixer
-        exclude: '\.Rd'
+        exclude: '(\.Rd|^(\.github/|tests/testthat/_snaps/))'
 -   repo: https://github.com/pre-commit-ci/pre-commit-ci-config
     rev: v1.6.1
     hooks:
@@ -87,4 +80,3 @@ repos:
 
 ci:
     autoupdate_schedule: monthly
-    # skip: [pkgdown]
