@@ -1,6 +1,7 @@
 # pkgcheck (development version)
 
-- The heading 'GitHub Workflow Results' is no longer duplicated (#464).
+- `checks_to_markdown()` with passing CI now returns a character vector (#472 @wolski, @rootcoder007).
+- The heading 'GitHub Workflow Results' is no longer duplicated (#464 @wolski, @rootcoder007).
 
 ## 0.3.4.006
 
