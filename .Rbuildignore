@@ -4,12 +4,14 @@
 ^CONTRIBUTING.md$
 ^Dockerfile$
 ^README\.Rmd$
+^[.]?air[.]toml$
 ^\.Rproj\.user$
 ^\.env$
 ^\.github$
 ^\.hooks$
 ^\.pre-commit-config\.yaml$
 ^\.travis\.yml$
+^\.vscode$
 ^_pkgdown\.yml$
 ^aaa.Rmd$
 ^air\.toml$
@@ -23,5 +25,3 @@
 ^makefile$
 ^vignettes/makefile$
 data-raw/
-^[.]?air[.]toml$
-^\.vscode$
