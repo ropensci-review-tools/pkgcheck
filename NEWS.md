@@ -1,5 +1,6 @@
 # pkgcheck (development version)
 
+- [Air](https://posit-dev.github.io/air/) is now the code formatter (#471).
 - `checks_to_markdown()` with passing CI now returns a character vector (#472 @wolski, @rootcoder007).
 - The heading 'GitHub Workflow Results' is no longer duplicated (#464 @wolski, @rootcoder007).
 
